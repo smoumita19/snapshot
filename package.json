@@ -1,0 +1,17 @@
+{
+  "name": "page-snapshot",
+  "version": "1.0.0",
+  "description": "Paste a URL: get the page as an exact-looking PDF or self-contained HTML file, or get a transcript of a video.",
+  "type": "module",
+  "main": "src/server/index.js",
+  "scripts": {
+    "start": "node src/server/index.js",
+    "setup": "node scripts/setup.js",
+    "cli": "node src/cli.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ffmpeg-static": "^5.3.0",
+    "playwright": "^1.49.1"
+  }
+}
