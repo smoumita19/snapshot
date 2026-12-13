@@ -1,6 +1,7 @@
 # Installed tools (recreated by `npm install` / `npm run setup`)
 node_modules/
 .venv/
+.tools/
 __pycache__/
 
 # Your logins: never commit these

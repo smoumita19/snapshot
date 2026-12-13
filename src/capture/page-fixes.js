@@ -113,3 +113,32 @@ export async function expandInnerScrollerIfNeeded(page) {
     }
   });
 }
+
+/**
+ * A fixed element parked just outside the window (a nav bar that slides in on scroll, a closed
+ * drawer) repeats on every printed page, and lands on the edge of the page next to it. Hide it.
+ */
+export async function hideOffscreenFixed(page) {
+  await page.evaluate(() => {
+    const hide = [...document.querySelectorAll('body *')].filter((el) => {
+      if (getComputedStyle(el).position !== 'fixed') return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth);
+    });
+    for (const el of hide) el.style.setProperty('display', 'none', 'important');
+  });
+}
+
+/**
+ * A code block with lines wider than the paper scrolls sideways on screen; on paper the rest of
+ * the line is lost. Wrap those lines instead. Lines that already fit are not affected.
+ */
+export async function wrapCodeLines(page) {
+  await page.evaluate(() => {
+    for (const el of document.querySelectorAll('pre, pre *')) {
+      if (getComputedStyle(el).whiteSpace !== 'pre') continue;
+      el.style.setProperty('white-space', 'pre-wrap', 'important');
+      el.style.setProperty('overflow-wrap', 'anywhere', 'important');
+    }
+  });
+}

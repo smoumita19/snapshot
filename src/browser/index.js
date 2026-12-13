@@ -1,5 +1,5 @@
 // Public surface of the browser layer.
-export { withContext, closeContext } from './context.js';
+export { withContext, withBundledContext, closeContext } from './context.js';
 export { startLogin, finishLogin, stopLogin, sessionStatus, signOutAll } from './login.js';
 export { redirectedToLogin, loginRequired, LoginRequiredError } from './login-redirect.js';
 

@@ -147,7 +147,7 @@ export async function buildSelfContainedHtml(page, context, { keepScripts, sourc
     }
 
     const doctype = document.doctype ? `<!DOCTYPE ${document.doctype.name}>` : '<!DOCTYPE html>';
-    const note = `<!-- Saved from ${sourceUrl} on ${new Date().toISOString()} by page-snapshot -->`;
+    const note = `<!-- Saved from ${sourceUrl} on ${new Date().toISOString()} by Snapshot -->`;
     return `${doctype}\n${note}\n${document.documentElement.outerHTML}`;
   }, { keepScripts, sourceUrl });
 }

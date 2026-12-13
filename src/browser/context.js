@@ -60,6 +60,20 @@ export async function withContext(fn) {
   }
 }
 
+/**
+ * Run fn(context) in Playwright's bundled headless Chromium, with the logins of `ctx` copied in
+ * (in memory only). For pages the installed Chrome can't print: see capture/index.js.
+ */
+export async function withBundledContext(ctx, fn) {
+  const storageState = await ctx.storageState();
+  const browser = await chromium.launch({ headless: true });
+  try {
+    return await fn(await browser.newContext({ storageState, viewport: VIEWPORT, deviceScaleFactor: 1, userAgent: userAgent() }));
+  } finally {
+    await browser.close().catch(() => {});
+  }
+}
+
 export async function closeContext() {
   const p = contextPromise;
   contextPromise = null;

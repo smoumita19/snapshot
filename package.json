@@ -1,11 +1,15 @@
 {
-  "name": "page-snapshot",
+  "name": "snapshot",
   "version": "1.0.0",
   "description": "Paste a URL: get the page as an exact-looking PDF or self-contained HTML file, or get a transcript of a video.",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=20" },
   "type": "module",
   "main": "src/server/index.js",
   "scripts": {
-    "start": "node src/server/index.js",
+    "start": "node --watch src/server/index.js",
+    "dev": "npm start",
     "setup": "node scripts/setup.js",
     "cli": "node src/cli.js"
   },

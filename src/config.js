@@ -17,6 +17,7 @@ export const SESSION_COOKIES_FILE = path.join(PROFILE_DIR, 'snapshot-session-coo
 // Transcription tools, installed by `npm run setup`.
 export const VENV_DIR = path.join(ROOT, '.venv');
 export const PYTHON = path.join(VENV_DIR, process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+export const YTDLP = path.join(ROOT, '.tools', process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp');
 export const WHISPER_SCRIPT = path.join(ROOT, 'src', 'transcribe', 'whisper_transcribe.py');
 
 export const VIEWPORT = { width: 1440, height: 900 };

@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { PYTHON, WHISPER_SCRIPT } from '../config.js';
+import { PYTHON, WHISPER_SCRIPT, YTDLP } from '../config.js';
 import { writeCookiesFile } from '../browser/index.js';
 import { findMediaOnPage } from './media-finder.js';
 import { pickCaptions, parseVtt } from './captions.js';
@@ -33,17 +33,18 @@ const FALLBACK_TO_PAGE = /unsupported url|sign[-_]?in|log[-_]?in|HTTP Error 40[1
 export async function transcribe(opts) {
   const { url, language = '', model = 'small', forceWhisper = false, onProgress = () => {} } = opts;
   if (!/^https?:$/.test(new URL(url).protocol)) throw new Error('Only http(s) URLs are supported.');
-  if (!existsSync(PYTHON)) throw new Error('Transcription tools are not installed. Run "npm run setup".');
+  if (!existsSync(PYTHON) || !existsSync(YTDLP)) throw new Error('Transcription tools are not installed. Run "npm run setup".');
   if (!MODELS.includes(model)) throw new Error(`Unknown model "${model}".`);
 
-  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'page-snapshot-'));
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'snapshot-'));
   try {
     // Pass the signed-in profile's cookies, so videos behind a login work too.
     const cookiesPath = path.join(tmp, 'cookies.txt');
     const login = (await writeCookiesFile(cookiesPath)) ? ['--cookies', cookiesPath] : [];
     const extra = []; // referer/origin headers when the media URL was found on a page
-    const ytdlp = (args, onLine) => run(PYTHON, [
-      '-m', 'yt_dlp', '--no-warnings', '--no-playlist', ...login, ...extra,
+    const ytdlp = (args, onLine) => run(YTDLP, [
+      '--js-runtimes', `node:${process.execPath}`, // YouTube needs a JavaScript engine
+      '--no-warnings', '--no-playlist', ...login, ...extra,
       ...(FFMPEG ? ['--ffmpeg-location', FFMPEG] : []), ...args,
     ], onLine);
 

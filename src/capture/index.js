@@ -1,7 +1,7 @@
 // URL -> PDF or self-contained HTML.
 // Pipeline: open page in the signed-in browser -> load fully -> inline stylesheets ->
 // build the PDF (pdf.js) or HTML (html.js).
-import { withContext, redirectedToLogin, loginRequired } from '../browser/index.js';
+import { withContext, withBundledContext, redirectedToLogin, loginRequired } from '../browser/index.js';
 import { safeFilename } from '../util.js';
 import { loadFully } from './load.js';
 import { inlineLinkedStylesheets } from './stylesheets.js';
@@ -33,7 +33,7 @@ export async function capture(opts) {
   const parsed = new URL(url);
   if (!/^https?:$/.test(parsed.protocol)) throw new Error('Only http(s) URLs are supported.');
 
-  return withContext(async (context) => {
+  const render = async (context) => {
     const page = await context.newPage();
     try {
       await page.setViewportSize({ width, height });
@@ -53,6 +53,17 @@ export async function capture(opts) {
       return { buffer, filename: base + '.pdf', contentType: 'application/pdf', title };
     } finally {
       await page.close().catch(() => {});
+    }
+  };
+
+  return withContext(async (context) => {
+    try {
+      return await render(context);
+    } catch (err) {
+      // On macOS, full Chrome fails to print pages with many colour emoji. The bundled
+      // headless Chromium prints them fine, so load the page again there.
+      if (!/Printing failed/.test(err.message)) throw err;
+      return withBundledContext(context, render);
     }
   });
 }

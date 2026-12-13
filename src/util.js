@@ -2,7 +2,9 @@
 
 /** Accept "example.com" as well as "https://example.com"; reject non-http(s) URLs. */
 export function normalizeUrl(raw) {
-  const url = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw);
+  const href = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
+  if (!URL.canParse(href)) throw new Error('That is not a valid web address. Check it and try again.');
+  const url = new URL(href);
   if (!/^https?:$/.test(url.protocol)) throw new Error('Only http(s) URLs are supported.');
   return url.href;
 }

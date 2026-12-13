@@ -13,7 +13,7 @@ app.use('/api', captureRoutes, transcriptRoutes, sessionRoutes);
 
 // Bound to localhost only: this server fetches arbitrary URLs on request.
 const server = app.listen(PORT, HOST, () => {
-  console.log(`Page Snapshot running at http://localhost:${PORT}`);
+  console.log(`Snapshot running at http://localhost:${PORT}`);
 });
 
 // Close the sign-in window and the headless browser on Ctrl+C, so no Chrome is left running.

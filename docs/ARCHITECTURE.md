@@ -1,6 +1,6 @@
 # Architecture
 
-Page Snapshot is a local Node.js app with three features:
+Snapshot is a local Node.js app with three features:
 
 1. **Capture**: turn a URL into a PDF or a single self-contained HTML file that looks like the page on screen.
 2. **Transcribe**: turn a video URL into a transcript (.txt / .md / .srt).
@@ -21,7 +21,7 @@ flowchart LR
 
   Capture --> Browser
   Transcribe --> Browser
-  Transcribe --> Tools["yt-dlp · ffmpeg · Whisper<br/>(.venv, ffmpeg-static)"]
+  Transcribe --> Tools["yt-dlp · ffmpeg · Whisper<br/>(.tools, ffmpeg-static, .venv)"]
 
   Browser --> Headless["Headless Chrome<br/>(Playwright)"]
   Browser --> Window["Visible Chrome window<br/>(sign-in only)"]
@@ -34,9 +34,14 @@ The **browser layer** is the centre of the design. It owns one Chrome profile (`
 ## Directory layout
 
 ```
-page-snapshot/
+snapshot/
 ├── public/
-│   └── index.html            Single-page web UI (HTML + CSS + JS, no build step)
+│   ├── index.html            Single-page web UI (no build step), with the SVG icon set at the top
+│   ├── styles.css            Colours (light and dark) and layout
+│   ├── app.js                Page logic, calls the JSON API
+│   ├── favicon.svg           App logo, also the favicon
+│   ├── icons/                PNG versions of the logo
+│   └── site.webmanifest      Name and icons for "Install app"
 ├── src/
 │   ├── config.js             All paths and settings (port, profile dir, Python path…)
 │   ├── util.js               normalizeUrl, safeFilename, clamp, hostLabel
@@ -77,14 +82,15 @@ page-snapshot/
 │       └── whisper_transcribe.py  faster-whisper, emits JSON lines
 │
 ├── scripts/
-│   └── setup.js              `npm run setup`: Chromium + .venv with yt-dlp, faster-whisper
+│   └── setup.js              `npm run setup`: Chromium, yt-dlp, and .venv with faster-whisper
 ├── docs/
 │   └── ARCHITECTURE.md       This file
 │
 │   (created at run time, git-ignored)
 ├── browser-profile/          Chrome profile with the user's logins
 ├── signed-in-sites.json      Sites listed under "Pages behind a login"
-└── .venv/                    Python environment for transcription
+├── .tools/                   yt-dlp, the official standalone build
+└── .venv/                    Python environment for Whisper
 ```
 
 ### Dependency rules
@@ -116,10 +122,12 @@ sequenceDiagram
   C-->>R: { buffer, filename, contentType }
 ```
 
-1. **Load fully** ([load.js](../src/capture/load.js)). Wait for network idle (falling back to `load` for sites that never go quiet). Scroll the page and any large inner scroller to trigger lazy content. Then wait for fonts and images.
+1. **Load fully** ([load.js](../src/capture/load.js)). Wait for network idle (falling back to `load` for sites that never go quiet). Scroll the page and any large inner scroller to trigger lazy content and scroll-in effects (always with `behavior: 'instant'`, because `scroll-behavior: smooth` would keep the scroll from reaching the bottom). Then wait for fonts and images, and jump running animations to their end state.
 2. **Inline stylesheets** ([stylesheets.js](../src/capture/stylesheets.js)). Cross-origin CSS can't be read from inside the page because of CORS. We fetch each sheet from Node with the browser's cookies, resolve `@import`s, make `url()`s absolute, and swap the `<link>` for a `<style>`. After this every CSS rule can be read and edited, which both outputs rely on.
 3. **PDF** ([pdf.js](../src/capture/pdf.js)):
-   - `a4` uses the site's own print CSS.
+   - All layouts first hide fixed elements parked off-screen (`hideOffscreenFixed`), which would otherwise show up on every printed page.
+   - `a4` uses the site's own print CSS. Code lines wider than the paper are wrapped (`wrapCodeLines`), since a code box can't scroll sideways on paper.
+   - If Chrome answers "Printing failed" (seen on macOS with many colour emoji), [index.js](../src/capture/index.js) loads the page again in Playwright's bundled headless Chromium, with the logins copied in memory (`withBundledContext`).
    - `single` and `screen` print with **screen** CSS. First they apply the fixes in [page-fixes.js](../src/capture/page-fixes.js):
      - `bakeColorScheme`: Chrome evaluates `prefers-color-scheme` as *light* while printing, so dark sites came out light. This resolves those media queries the way they match on screen.
      - `freezeViewportUnits` (single only): on one tall page, `100vh` would mean the whole document, so `vh` units are turned into pixels.
@@ -149,6 +157,7 @@ flowchart TD
   OUT["{ title, url, duration, language, source, segments }"]
 ```
 
+- **yt-dlp** is the standalone build in `.tools/`, not the pip package: it brings its own Python, so an old system Python can't hold it back. Sites change often, so `npm run setup` always fetches the latest release (and checks its SHA-256). It runs YouTube's JavaScript with the Node that runs the app.
 - **Cookies.** The signed-in profile's cookies are exported in Netscape format for yt-dlp, so videos behind a login work on sites yt-dlp supports.
 - **Media finder** ([media-finder.js](../src/transcribe/media-finder.js)). Used when yt-dlp doesn't know the site, which is common on course platforms. It listens to network requests for `.m3u8` / `.mpd` / media files and checks frames for known embeds (YouTube, Vimeo, Wistia, Loom…). If nothing turns up it presses play and waits. Players load the HLS master playlist *and* per-track playlists, and some of those have video only, so `pickMasterPlaylist` fetches them and picks the one with `#EXT-X-STREAM-INF`. If it sees DRM licence requests, the error says the video is copy-protected.
 - **Captions** ([captions.js](../src/transcribe/captions.js)). Manual captions come before automatic ones, and the spoken language (`-orig`) before machine translations. `parseVtt` removes the rolling repeated lines in YouTube auto-captions.
@@ -191,7 +200,7 @@ Design decisions:
 | Session cookies copied from the sign-in window | `browser-profile/snapshot-session-cookies.json` | Same |
 | Sites shown in the UI | `signed-in-sites.json` | Same |
 | Transcript jobs | Memory (`server/jobs.js`) | 1 hour after finishing, or server restart |
-| Temporary downloads (audio, captions, cookies.txt) | OS temp dir `page-snapshot-*` | Deleted when the job ends |
+| Temporary downloads (audio, captions, cookies.txt) | OS temp dir `snapshot-*` | Deleted when the job ends |
 | Whisper models | `~/.cache/huggingface` | Downloaded once |
 
 `browser-profile/` and `signed-in-sites.json` contain the user's logins. Treat them like passwords: they're git-ignored and must never be shared.
@@ -219,7 +228,7 @@ The server listens on `127.0.0.1` only. It fetches any URL it's given, so it mus
 | `PORT` | `3000` | Web server port |
 | `SNAPSHOT_PROFILE` | `./browser-profile` | Chrome profile directory (handy for testing with a throwaway profile) |
 | `CHROME_PATH` | auto-detected | Chrome executable; Playwright's Chromium is used if none is found |
-| `WHISPER_DEVICE` | `cpu` | Set to `cuda` to use an NVIDIA GPU |
+| `WHISPER_DEVICE` | `cpu` | Set to `cuda` to use an NVIDIA GPU. Needs the CUDA 12 libraries: `.venv\Scripts\pip install nvidia-cublas-cu12 nvidia-cudnn-cu12`. Falls back to CPU if they can't load. |
 
 ## Extending
 

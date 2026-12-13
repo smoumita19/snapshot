@@ -3,14 +3,16 @@
 //   screen: one screen-sized slice per page
 //   a4:     the site's own print stylesheet on A4
 // "single" and "screen" print with screen CSS, after the fixes in page-fixes.js.
-import { bakeColorScheme, freezeViewportUnits, unstickElements, expandInnerScrollerIfNeeded } from './page-fixes.js';
+import { bakeColorScheme, freezeViewportUnits, unstickElements, expandInnerScrollerIfNeeded, hideOffscreenFixed, wrapCodeLines } from './page-fixes.js';
 
 const MAX_PDF_PAGE_PX = 17500; // Chrome/PDF limit is ~200 inches (19200 px) per page; leave room for slack
 const NO_MARGIN = { top: 0, right: 0, bottom: 0, left: 0 };
 
 export async function buildPdf(page, { layout, width, height }) {
+  await hideOffscreenFixed(page); // before anything changes the layout
   if (layout === 'a4') {
     await page.emulateMedia({ media: 'print' });
+    await wrapCodeLines(page);
     await page.addStyleTag({ content: '*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}' });
     return page.pdf({ format: 'A4', printBackground: true, margin: { top: '12mm', bottom: '12mm', left: '10mm', right: '10mm' } });
   }
