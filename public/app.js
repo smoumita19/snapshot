@@ -3,8 +3,8 @@ const $ = (id) => document.getElementById(id);
 const icon = (name, cls = '') => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const ICONS = { spin: icon('spin', 'spin'), ok: icon('check'), err: icon('alert') };
 const MODES = {
-  page: { label: 'Page URL', placeholder: 'example.com/article', go: 'Save page', title: 'Save a web page exactly as it looks' },
-  video: { label: 'Video URL', placeholder: 'youtube.com/watch?v=…', go: 'Transcribe', title: 'Turn a video into a transcript' },
+  page: { label: 'Page URL', placeholder: 'Paste a link', go: 'Snap it', title: 'Save any web page, exactly as it looks.' },
+  video: { label: 'Video URL', placeholder: 'Paste a video link', go: 'Transcribe', title: 'Turn any video into text.' },
 };
 let mode = 'page';
 let busy = false;
@@ -37,6 +37,7 @@ function setMode(m, focus) {
   $('goText').textContent = MODES[m].go;
   $('heading').textContent = MODES[m].title;
   remember('ps-mode', m);
+  drawStage();
 }
 document.querySelectorAll('.tab').forEach((t) => {
   t.addEventListener('click', () => setMode(t.dataset.mode));
@@ -44,24 +45,67 @@ document.querySelectorAll('.tab').forEach((t) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') setMode(mode === 'page' ? 'video' : 'page', true);
   });
 });
-setMode(recall('ps-mode') === 'video' ? 'video' : 'page');
 
 // Switch to the video tab automatically when a video link is pasted.
 $('url').addEventListener('input', () => {
   if (/(youtube\.com\/(watch|shorts|live)|youtu\.be\/|vimeo\.com\/\d|\.(mp4|webm|mp3|m4a)(\?|$))/i.test($('url').value)) setMode('video');
 });
 
-const fmt = () => document.querySelector('input[name=format]:checked').value;
+const picked = (name) => document.querySelector(`input[name=${name}]:checked`).value;
+const fmt = () => picked('format');
+
+// ---------- viewfinder: draws what the current choices will produce
+const CAPTIONS = {
+  single: 'The whole page in one continuous scroll.',
+  screen: 'One PDF page per screen height.',
+  a4: "Ready for paper, in the site's own print style.",
+  html: 'One file with images and fonts inside. Works offline.',
+  video: 'Text with timestamps, ready to search, copy or download.',
+};
+const theme = () => picked('scheme') === 'auto'
+  ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  : picked('scheme');
+
+function drawStage() {
+  const show = mode === 'video' ? 'video' : fmt() === 'html' ? 'html' : picked('layout');
+  $('stage').dataset.show = show;
+  $('stage').dataset.paper = mode === 'page' ? theme() : 'light';
+  $('caption').textContent = CAPTIONS[show];
+  showResult(null);
+  $('txCard').classList.add('hidden');
+  $('stage').classList.remove('has-tx');
+}
+
+/** Put the saved file itself in the viewfinder, or (null) go back to the drawing. */
+function showResult(src, isHtml) {
+  const old = $('result');
+  const frame = old.cloneNode();
+  frame.classList.toggle('hidden', !src);
+  frame.removeAttribute('src');
+  // Saved HTML is someone else's page: no scripts and no access to this app.
+  if (isHtml) frame.setAttribute('sandbox', ''); else frame.removeAttribute('sandbox');
+  if (src) frame.src = src;
+  old.replaceWith(frame);
+  $('stage').classList.toggle('has-result', !!src);
+}
+
+/** The camera flash. */
+function flash() {
+  $('flash').classList.remove('on');
+  void $('flash').offsetWidth; // restart the animation
+  $('flash').classList.add('on');
+}
 const syncFormat = () => {
   $('layoutBox').classList.toggle('hidden', fmt() !== 'pdf');
   $('scriptsBox').classList.toggle('hidden', fmt() !== 'html');
 };
-document.querySelectorAll('input[name=format]').forEach((r) => r.addEventListener('change', syncFormat));
+document.querySelectorAll('.seg input').forEach((r) => r.addEventListener('change', () => { syncFormat(); drawStage(); }));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!$('stage').matches('.has-result, .has-tx')) drawStage(); });
 syncFormat();
+setMode(recall('ps-mode') === 'video' ? 'video' : 'page');
 
 // ---------- status card
 function showStatus(kind, title, sub = '', progress) {
-  $('statusCard').classList.remove('hidden');
   $('status').className = 'status ' + (kind === 'busy' ? '' : kind);
   $('statusIcon').innerHTML = ICONS[kind === 'busy' ? 'spin' : kind];
   $('statusTitle').textContent = title;
@@ -76,6 +120,7 @@ function showStatus(kind, title, sub = '', progress) {
 function setBusy(b) {
   busy = b;
   $('go').disabled = b;
+  $('stage').classList.toggle('busy', b);
   clearInterval(timer);
 }
 const elapsed = (t0) => {
@@ -93,10 +138,12 @@ $('form').addEventListener('submit', (e) => {
 
 // ---------- web page → PDF / HTML
 async function convertPage(url) {
-  $('txCard').classList.add('hidden');
+  drawStage();
+  const isHtml = fmt() === 'html';
+  const scripted = isHtml && $('keepScripts').checked;
   setBusy(true);
   const t0 = Date.now();
-  const tick = () => showStatus('busy', 'Rendering the page…', `Opening it in Chrome, loading images and fonts. ${elapsed(t0)}`);
+  const tick = () => showStatus('busy', 'Hold still…', `Loading every image and font. ${elapsed(t0)}`);
   tick();
   timer = setInterval(tick, 1000);
   try {
@@ -106,10 +153,8 @@ async function convertPage(url) {
       body: JSON.stringify({
         url,
         format: fmt(),
-        layout: document.querySelector('input[name=layout]:checked').value,
-        colorScheme: $('scheme').value === 'auto'
-          ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-          : $('scheme').value,
+        layout: picked('layout'),
+        colorScheme: theme(),
         width: $('width').value,
         height: $('height').value,
         keepScripts: $('keepScripts').checked,
@@ -123,10 +168,14 @@ async function convertPage(url) {
     const a = Object.assign(document.createElement('a'), { href, download: name });
     document.body.appendChild(a); a.click(); a.remove();
     setBusy(false);
-    showStatus('ok', 'Downloaded', `${name} · ${formatSize(blob.size)} · ${elapsed(t0)}`);
+    showStatus('ok', 'Got it. Saved to your downloads.', `${name} · ${formatSize(blob.size)} · ${elapsed(t0)}`);
     const open = Object.assign(document.createElement('a'), { href, target: '_blank', rel: 'noopener', className: 'btn', textContent: 'Open file' });
     const again = Object.assign(document.createElement('a'), { href, download: name, className: 'btn', textContent: 'Download again' });
-    $('statusActions').append(open, again);
+    // A page that kept its scripts would run them with access to this app, so it isn't opened from here.
+    $('statusActions').append(...(scripted ? [again] : [open, again]));
+    flash();
+    showResult(isHtml ? href : href + '#toolbar=0&navpanes=0&view=FitH', isHtml);
+    $('caption').textContent = name;
     $('statusActions').classList.remove('hidden');
   } catch (err) {
     setBusy(false);
@@ -136,7 +185,7 @@ async function convertPage(url) {
 
 // ---------- video → transcript
 async function transcribeVideo(url) {
-  $('txCard').classList.add('hidden');
+  drawStage();
   setBusy(true);
   const t0 = Date.now();
   let last = { stage: 'Starting…', progress: null };
@@ -178,11 +227,12 @@ function showTranscript(job) {
   $('txTitle').textContent = job.title;
   const pills = [job.sourceLabel, job.duration ? clock(job.duration) : null, job.language ? job.language.toUpperCase() : null,
     `${paragraphs.reduce((n, p) => n + p.text.split(/\s+/).length, 0).toLocaleString()} words`].filter(Boolean);
-  $('txMeta').replaceChildren(...pills.map((t) => Object.assign(document.createElement('span'), { className: 'pill', textContent: t })));
+  $('txMeta').textContent = pills.join(' · ');
   for (const f of ['txt', 'md', 'srt']) $('dl-' + f).href = `/api/jobs/${job.id}/download?format=${f}`;
   $('search').value = '';
   renderParas('');
   $('txCard').classList.remove('hidden');
+  $('stage').classList.add('has-tx');
 }
 
 function timeLink(sec) {
@@ -264,9 +314,8 @@ function renderSession(s, wasOpen) {
   const sites = $('sites');
   sites.replaceChildren();
   if (s.sites.length && !s.loginOpen) {
-    const label = Object.assign(document.createElement('span'), { className: 'pill', textContent: 'Signed in' });
-    label.style.border = '0';
-    sites.append(label, ...s.sites.map((h) => Object.assign(document.createElement('span'), { className: 'site', textContent: h })));
+    const label = Object.assign(document.createElement('span'), { className: 'sites-label', textContent: 'Signed in to' });
+      sites.append(label, ...s.sites.map((h) => Object.assign(document.createElement('span'), { className: 'site', textContent: h })));
     const out = Object.assign(document.createElement('button'), { type: 'button', className: 'linkbtn', textContent: 'Sign out of all' });
     out.addEventListener('click', signOut);
     sites.append(out);
@@ -298,12 +347,6 @@ $('loginToggle').addEventListener('click', () => {
     $('loginUrl').focus();
   }
 });
-$('loginJump').addEventListener('click', (e) => {
-  e.preventDefault();
-  $('loginCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  if ($('loginForm').classList.contains('hidden') && !$('loginToggle').classList.contains('hidden')) $('loginToggle').click();
-});
-
 $('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   loginMessage('');

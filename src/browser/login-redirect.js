@@ -14,6 +14,6 @@ export class LoginRequiredError extends Error {}
 export function loginRequired(url, what = 'its login page') {
   return new LoginRequiredError(
     `${new URL(url).hostname.replace(/^www\./, '')} sent us to ${what}. ` +
-    'Sign in under "Pages behind a login" first, then try again.'
+    'Sign in under "Page needs a login?" first, then try again.'
   );
 }

@@ -36,11 +36,12 @@ The **browser layer** is the centre of the design. It owns one Chrome profile (`
 ```
 snapshot/
 ├── public/
-│   ├── index.html            Single-page web UI (no build step), with the SVG icon set at the top
+│   ├── index.html            Single-page web UI (no build step), with the icon set and the viewfinder drawings
 │   ├── styles.css            Colours (light and dark) and layout
 │   ├── app.js                Page logic, calls the JSON API
 │   ├── favicon.svg           App logo, also the favicon
 │   ├── icons/                PNG versions of the logo
+│   ├── fonts/                Schibsted Grotesk and its licence (served locally, no font service)
 │   └── site.webmanifest      Name and icons for "Install app"
 ├── src/
 │   ├── config.js             All paths and settings (port, profile dir, Python path…)
@@ -88,7 +89,7 @@ snapshot/
 │
 │   (created at run time, git-ignored)
 ├── browser-profile/          Chrome profile with the user's logins
-├── signed-in-sites.json      Sites listed under "Pages behind a login"
+├── signed-in-sites.json      Sites listed under "Page needs a login?"
 ├── .tools/                   yt-dlp, the official standalone build
 └── .venv/                    Python environment for Whisper
 ```
@@ -232,7 +233,7 @@ The server listens on `127.0.0.1` only. It fetches any URL it's given, so it mus
 
 ## Extending
 
-- **New PDF layout**: add a branch in `buildPdf` ([pdf.js](../src/capture/pdf.js)), allow it in [routes/capture.js](../src/server/routes/capture.js), and add a card in `public/index.html`.
+- **New PDF layout**: add a branch in `buildPdf` ([pdf.js](../src/capture/pdf.js)), allow it in [routes/capture.js](../src/server/routes/capture.js), and add an option plus a `show-…` drawing in `public/index.html` and a caption in `public/app.js`.
 - **Another page-to-print fix**: add a function to [page-fixes.js](../src/capture/page-fixes.js) and call it from `buildPdf`.
 - **Recognise another embedded video player**: add its URL pattern to `EMBED_RE`, or its play button to `PLAY_SELECTORS`, in [media-finder.js](../src/transcribe/media-finder.js).
 - **New transcript format**: add a branch in `render()` ([format.js](../src/transcribe/format.js)) and allow it in [routes/transcripts.js](../src/server/routes/transcripts.js).

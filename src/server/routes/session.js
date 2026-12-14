@@ -1,4 +1,4 @@
-// "Pages behind a login":
+// "Page needs a login?":
 //   GET  /api/session           -> { loginOpen, loginUrl, sites, browser }
 //   POST /api/session/login     -> open the sign-in window at { url }
 //   POST /api/session/done      -> "I'm signed in": save the login, close the window

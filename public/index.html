@@ -6,7 +6,7 @@
 <title>Snapshot</title>
 <meta name="description" content="Save a web page as a PDF or a single HTML file, or turn a video into a transcript. Runs on your computer.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1716" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -16,133 +16,91 @@
 <body>
 <!-- Icon set: use with <svg class="i"><use href="#i-name"/></svg> -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="i-page" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></symbol>
-  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/></symbol>
-  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></symbol>
-  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
-  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2 19h20"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6M12 17h.01"/></symbol>
   <symbol id="i-spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></symbol>
 </svg>
 
-<header class="top">
-  <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt="">Snapshot</a>
-  <span class="local"><svg class="i" aria-hidden="true"><use href="#i-laptop"/></svg>Runs on your computer</span>
-</header>
-
+<div class="app">
 <main>
-  <h1 id="heading">Save a web page exactly as it looks</h1>
+  <header class="top">
+    <a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">Snapshot</a>
+    <div class="tabs" role="tablist" aria-label="What to convert">
+      <button class="tab" role="tab" id="tab-page" aria-controls="form" aria-selected="true" data-mode="page">Web page</button>
+      <button class="tab" role="tab" id="tab-video" aria-controls="form" aria-selected="false" data-mode="video" tabindex="-1">Video</button>
+    </div>
+  </header>
 
-  <div class="tabs" role="tablist" aria-label="What to convert">
-    <button class="tab" role="tab" id="tab-page" aria-controls="panel" aria-selected="true" data-mode="page">
-      <svg class="i" aria-hidden="true"><use href="#i-page"/></svg>
-      Web page
-    </button>
-    <button class="tab" role="tab" id="tab-video" aria-controls="panel" aria-selected="false" data-mode="video" tabindex="-1">
-      <svg class="i" aria-hidden="true"><use href="#i-video"/></svg>
-      Video transcript
-    </button>
-  </div>
+  <form id="form" role="tabpanel" aria-labelledby="tab-page">
+    <h1 id="heading">Save any web page, exactly as it looks.</h1>
 
-  <form class="card" id="form" role="tabpanel" aria-labelledby="tab-page">
-    <div class="card-body" id="panel">
-      <label for="url" class="sr" id="urlLabel">Page URL</label>
-      <div class="url-row">
-        <div class="url-field">
-          <svg class="i" aria-hidden="true"><use href="#i-link"/></svg>
-          <input id="url" type="text" inputmode="url" required autocomplete="url" autocapitalize="off" spellcheck="false" autofocus>
-        </div>
-        <button class="go" id="go" type="submit">
-          <span id="goText">Save page</span>
-          <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>
-        </button>
+    <label for="url" class="sr" id="urlLabel">Page URL</label>
+    <div class="url-row">
+      <input id="url" type="text" inputmode="url" required autocomplete="url" autocapitalize="off" spellcheck="false" autofocus>
+      <button class="go" id="go" type="submit"><span id="goText">Snap it</span></button>
+    </div>
+
+    <!-- ===== status ===== -->
+    <section class="status hidden" id="status" aria-live="polite">
+      <div class="badge" id="statusIcon"></div>
+      <div class="status-main">
+        <div class="status-title" id="statusTitle"></div>
+        <div class="status-sub" id="statusSub"></div>
+        <div class="bar hidden" id="bar"><i></i></div>
+        <div class="actions hidden" id="statusActions"></div>
       </div>
+    </section>
 
-      <!-- ===== web page options ===== -->
-      <div id="pageOpts">
-        <div class="section-label" id="fmtLabel">Save as</div>
-        <div class="choices" role="radiogroup" aria-labelledby="fmtLabel">
-          <div class="choice">
-            <input type="radio" name="format" id="f-pdf" value="pdf" checked>
-            <label for="f-pdf">
-              <span class="ico"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span>
-              <span><b>PDF</b><small>Looks like the site. Ready to share or print.</small></span>
-            </label>
-          </div>
-          <div class="choice">
-            <input type="radio" name="format" id="f-html" value="html">
-            <label for="f-html">
-              <span class="ico"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg></span>
-              <span><b>HTML file</b><small>One file with images and fonts inside. Works offline.</small></span>
-            </label>
-          </div>
+    <!-- ===== web page options ===== -->
+    <div id="pageOpts">
+      <div class="opt">
+        <span class="opt-name" id="fmtLabel">Save as</span>
+        <div class="seg" role="radiogroup" aria-labelledby="fmtLabel">
+            <input type="radio" name="format" id="f-pdf" value="pdf" checked><label for="f-pdf">PDF</label>
+            <input type="radio" name="format" id="f-html" value="html"><label for="f-html">HTML file</label>
         </div>
-
-        <div id="layoutBox">
-          <div class="section-label" id="layoutLabel">PDF layout</div>
-          <div class="choices three" role="radiogroup" aria-labelledby="layoutLabel">
-            <div class="choice">
-              <input type="radio" name="layout" id="l-single" value="single" checked>
-              <label for="l-single">
-                <svg class="thumb" viewBox="0 0 56 64" aria-hidden="true"><rect x="16" y="2" width="24" height="60" rx="2"/><path d="M21 10h14M21 17h14M21 24h9M21 34h14M21 41h14M21 48h14M21 55h8"/></svg>
-                <span><b>One long page</b><small>One continuous scroll.</small></span>
-              </label>
-            </div>
-            <div class="choice">
-              <input type="radio" name="layout" id="l-screen" value="screen">
-              <label for="l-screen">
-                <svg class="thumb" viewBox="0 0 56 64" aria-hidden="true"><rect x="10" y="2" width="36" height="17" rx="2"/><rect x="10" y="23.5" width="36" height="17" rx="2"/><rect x="10" y="45" width="36" height="17" rx="2"/><path d="M16 8h24M16 13h14M16 29.5h24M16 34.5h14M16 51h24M16 56h14"/></svg>
-                <span><b>Screens</b><small>One page per screen height.</small></span>
-              </label>
-            </div>
-            <div class="choice">
-              <input type="radio" name="layout" id="l-a4" value="a4">
-              <label for="l-a4">
-                <svg class="thumb" viewBox="0 0 56 64" aria-hidden="true"><rect x="18" y="6" width="32" height="45" rx="2"/><rect x="8" y="14" width="32" height="45" rx="2"/><path d="M14 23h20M14 30h20M14 37h20M14 44h12"/></svg>
-                <span><b>A4</b><small>For printing on paper.</small></span>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <details class="adv">
-          <summary><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg>More options</summary>
-          <div class="fields">
-            <div class="field">
-              <label for="scheme">Theme</label>
-              <select id="scheme">
-                <option value="auto">Same as my browser</option>
-                <option value="dark">Dark</option>
-                <option value="light">Light</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="width">Window width (px)</label>
-              <input id="width" type="number" value="1440" min="320" max="3840">
-            </div>
-            <div class="field">
-              <label for="height">Window height (px)</label>
-              <input id="height" type="number" value="900" min="400" max="2400">
-            </div>
-          </div>
-          <label class="check" id="scriptsBox"><input type="checkbox" id="keepScripts"> <span>HTML only: keep the site's JavaScript. Buttons like "Theme" keep working, but some sites break when saved.</span></label>
-        </details>
       </div>
-
-      <!-- ===== video options ===== -->
-      <div id="videoOpts" class="hidden">
-        <div class="section-label">Options</div>
+      <div class="opt" id="layoutBox">
+        <span class="opt-name" id="layoutLabel">Pages</span>
+        <div class="seg" role="radiogroup" aria-labelledby="layoutLabel">
+            <input type="radio" name="layout" id="l-single" value="single" checked><label for="l-single">One long</label>
+            <input type="radio" name="layout" id="l-screen" value="screen"><label for="l-screen">Screens</label>
+            <input type="radio" name="layout" id="l-a4" value="a4"><label for="l-a4">A4</label>
+        </div>
+      </div>
+      <div class="opt">
+        <span class="opt-name" id="schemeLabel">Theme</span>
+        <div class="seg" role="radiogroup" aria-labelledby="schemeLabel">
+            <input type="radio" name="scheme" id="s-auto" value="auto" checked><label for="s-auto">Auto</label>
+            <input type="radio" name="scheme" id="s-light" value="light"><label for="s-light">Light</label>
+            <input type="radio" name="scheme" id="s-dark" value="dark"><label for="s-dark">Dark</label>
+        </div>
+      </div>
+      <details class="adv">
+        <summary><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg>More options</summary>
         <div class="fields">
           <div class="field">
-            <label for="lang">Spoken language</label>
-            <select id="lang">
+            <label for="width">Window width (px)</label>
+            <input id="width" type="number" value="1440" min="320" max="3840">
+          </div>
+          <div class="field">
+            <label for="height">Window height (px)</label>
+            <input id="height" type="number" value="900" min="400" max="2400">
+          </div>
+        </div>
+        <label class="check" id="scriptsBox"><input type="checkbox" id="keepScripts"> <span>Keep the site's JavaScript. Buttons keep working, but some sites break when saved.</span></label>
+      </details>
+    </div>
+
+    <!-- ===== video options ===== -->
+    <div id="videoOpts" class="hidden">
+      <div class="fields">
+        <div class="field">
+          <label for="lang">Spoken language</label>
+          <select id="lang">
               <option value="">Detect automatically</option>
               <option value="en">English</option>
               <option value="hi">Hindi</option>
@@ -156,97 +114,146 @@
               <option value="ja">Japanese</option>
               <option value="zh">Chinese</option>
             </select>
-          </div>
-          <div class="field">
-            <label for="model">Accuracy (if no captions)</label>
-            <select id="model">
-              <option value="base">Fast</option>
-              <option value="small" selected>Balanced</option>
-              <option value="medium">Most accurate (slow)</option>
-            </select>
-          </div>
         </div>
-        <p class="hint">Uses the video's captions when it has them (a few seconds). Otherwise the audio is transcribed on this computer with Whisper, which takes a few minutes for a long video.</p>
-        <label class="check"><input type="checkbox" id="forceWhisper"> <span>Ignore captions and always transcribe the audio</span></label>
+        <div class="field">
+          <label for="model">Accuracy without captions</label>
+          <select id="model">
+            <option value="base">Fast</option>
+            <option value="small" selected>Balanced</option>
+            <option value="medium">Most accurate (slow)</option>
+          </select>
+        </div>
       </div>
-      <p class="form-note">Getting a login page instead of the content? <a href="#loginCard" id="loginJump">Sign in to the site first</a>.</p>
+      <p class="hint">Videos with captions take a few seconds. Without captions, Snapshot listens to the audio on this computer, which takes a few minutes for a long video.</p>
+      <label class="check"><input type="checkbox" id="forceWhisper"> <span>Ignore captions and always listen to the audio</span></label>
     </div>
   </form>
 
-  <!-- ===== status ===== -->
-  <section class="card hidden" id="statusCard" aria-live="polite">
-    <div class="card-body">
-      <div class="status" id="status">
-        <div class="badge" id="statusIcon"></div>
-        <div class="status-main">
-          <div class="status-title" id="statusTitle"></div>
-          <div class="status-sub" id="statusSub"></div>
-          <div class="bar hidden" id="bar"><i></i></div>
-          <div class="actions hidden" id="statusActions"></div>
-        </div>
+  <!-- ===== logins ===== -->
+  <section class="login" id="loginCard" aria-labelledby="loginTitle">
+    <div class="login-head">
+      <div>
+        <h2 id="loginTitle">Page needs a login?</h2>
+        <p>Sign in once in a Chrome window and Snapshot sees what you see.</p>
+      </div>
+      <button class="btn" type="button" id="loginToggle">Sign in to a site</button>
+    </div>
+
+    <form class="login-form hidden" id="loginForm">
+      <label for="loginUrl" class="sr">Site to sign in to</label>
+      <input id="loginUrl" type="text" inputmode="url" autocapitalize="off" placeholder="example.com" required spellcheck="false">
+      <button class="btn primary" type="submit">Open Chrome</button>
+    </form>
+
+    <div class="login-live hidden" id="loginLive" aria-live="polite">
+      <b>Chrome is open for <span id="loginHost"></span></b>
+      <ol>
+        <li>Sign in there the normal way.</li>
+        <li>Come back here and click <b>I'm signed in</b>, or just close that window. The login is saved either way.</li>
+      </ol>
+      <div class="actions">
+        <button class="btn primary" type="button" id="loginDone">I'm signed in</button>
+        <button class="btn" type="button" id="loginCancel">Cancel</button>
       </div>
     </div>
+
+    <div class="sites" id="sites"></div>
+    <p class="login-msg hidden" id="loginMsg"></p>
   </section>
 
+  <footer>Everything runs on this computer. Nothing is sent to an AI service.</footer>
+</main>
+
+<!-- ===== viewfinder: a drawing of what you'll get, then the real result ===== -->
+<aside class="stage" id="stage" data-show="single">
+  <div class="finder" id="finder">
+    <svg class="scene" viewBox="0 0 480 600" aria-hidden="true">
+      <defs>
+        <!-- a little web page, 240 x 720 -->
+        <g id="site">
+          <rect width="240" height="720" fill="var(--paper)"/>
+          <circle cx="20" cy="17" r="6" fill="#e5362b"/>
+          <path d="M150 17h18M178 17h18M206 17h18" stroke="var(--pen)" stroke-width="4" stroke-linecap="round"/>
+          <svg y="34" width="240" height="122" viewBox="0 0 240 122">
+            <rect width="240" height="122" fill="#8ccbea"/><circle cx="182" cy="36" r="17" fill="#fff3c4"/>
+            <path d="M0 92 62 38l44 40 32-24 102 68H0z" fill="#3c7f9c"/><path d="m62 38 19 17-12 5-9-6-13 9z" fill="#fff"/>
+            <path d="M0 104q60-28 122-6t118-10v34H0z" fill="#1f5a49"/>
+          </svg>
+          <path d="M18 181h176M18 201h116" stroke="var(--pen)" stroke-width="12" stroke-linecap="round"/>
+          <path d="M18 226h202M18 240h192M18 254h204M18 268h130" stroke="var(--faint)" stroke-width="5" stroke-linecap="round"/>
+          <rect x="18" y="286" width="72" height="24" rx="12" fill="#e5362b"/><path d="M36 298h36" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <rect x="18" y="334" width="96" height="76" rx="6" fill="#f3b7a6"/><circle cx="66" cy="372" r="20" fill="#e5362b"/>
+          <rect x="126" y="334" width="96" height="76" rx="6" fill="#bfe0d2"/><path d="m140 398 28-40 18 22 10-12 16 30z" fill="#1f5a49"/>
+          <path d="M18 426h80M126 426h74" stroke="var(--pen)" stroke-width="6" stroke-linecap="round"/>
+          <path d="M18 441h92M126 441h90M18 454h60M126 454h70" stroke="var(--faint)" stroke-width="5" stroke-linecap="round"/>
+          <rect y="480" width="240" height="84" fill="#8ccbea"/><path d="M0 564q40-50 96-34t144-18v52z" fill="#3c7f9c"/>
+          <path d="M18 588h150" stroke="var(--pen)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M18 611h202M18 625h190M18 639h204M18 653h150" stroke="var(--faint)" stroke-width="5" stroke-linecap="round"/>
+          <rect y="678" width="240" height="42" fill="var(--pen)"/>
+        </g>
+      </defs>
+
+      <g class="show-single">
+        <rect x="102" y="38" width="290" height="870" fill="#141414" opacity=".16"/>
+        <use href="#site" transform="translate(92 26) scale(1.208)"/>
+      </g>
+
+      <g class="show-screen">
+        <g transform="translate(106 24)"><path d="M9 10h268v168H9z" fill="#141414" opacity=".16"/><svg width="268" height="168" viewBox="0 0 240 150"><use href="#site"/></svg></g>
+        <g transform="translate(106 212)"><path d="M9 10h268v168H9z" fill="#141414" opacity=".16"/><svg width="268" height="168" viewBox="0 165 240 150"><use href="#site"/></svg></g>
+        <g transform="translate(106 400)"><path d="M9 10h268v168H9z" fill="#141414" opacity=".16"/><svg width="268" height="168" viewBox="0 322 240 150"><use href="#site"/></svg></g>
+      </g>
+
+      <g class="show-a4">
+        <g transform="rotate(7 300 330) translate(150 118)"><path d="M9 10h284v402H9z" fill="#141414" opacity=".16"/><path d="M0 0h284v402H0z" fill="var(--paper)"/><svg x="20" y="22" width="244" height="358" viewBox="0 326 240 352"><use href="#site"/></svg></g>
+        <g transform="rotate(-4 220 280) translate(62 66)"><path d="M9 10h284v402H9z" fill="#141414" opacity=".16"/><path d="M0 0h284v402H0z" fill="var(--paper)"/><svg x="20" y="22" width="244" height="358" viewBox="0 0 240 352"><use href="#site"/></svg></g>
+      </g>
+
+      <g class="show-html">
+        <path d="M54 82h392v464H54z" fill="#141414" opacity=".16"/>
+        <path d="M42 70h392v464H42z" fill="var(--paper)"/><path d="M42 70h392v44H42z" fill="#141414"/>
+        <circle cx="64" cy="92" r="6" fill="#e5362b"/><circle cx="84" cy="92" r="6" fill="#ffc91f"/><circle cx="104" cy="92" r="6" fill="#bfe0d2"/>
+        <rect x="126" y="81" width="288" height="22" rx="11" fill="#3a3a3a"/>
+        <svg x="42" y="114" width="392" height="420" viewBox="0 0 240 257"><use href="#site"/></svg>
+      </g>
+
+      <g class="show-video">
+        <path d="M44 66h412v236H44z" fill="#141414" opacity=".16"/>
+        <svg x="34" y="54" width="412" height="236" viewBox="0 4 240 118" preserveAspectRatio="xMidYMid slice">
+          <rect width="240" height="122" fill="#8ccbea"/><circle cx="182" cy="36" r="17" fill="#fff3c4"/>
+          <path d="M0 92 62 38l44 40 32-24 102 68H0z" fill="#3c7f9c"/><path d="m62 38 19 17-12 5-9-6-13 9z" fill="#fff"/>
+          <path d="M0 104q60-28 122-6t118-10v34H0z" fill="#1f5a49"/>
+        </svg>
+        <circle cx="240" cy="172" r="38" fill="#141414"/><path d="m229 152 32 20-32 20z" fill="#fff"/>
+        <path d="M54 272h372" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/><path d="M54 272h130" stroke="#e5362b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M44 332h412v232H44z" fill="#141414" opacity=".16"/><path d="M34 320h412v232H34z" fill="var(--paper)"/>
+        <g fill="#e5362b"><rect x="58" y="347" width="40" height="13" rx="6.5"/><rect x="58" y="413" width="40" height="13" rx="6.5"/><rect x="58" y="479" width="40" height="13" rx="6.5"/></g>
+        <path d="M122 353h288M122 374h220M122 419h270M122 440h292M122 485h282M122 506h170" stroke="var(--pen)" stroke-width="8" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <iframe class="result hidden" id="result" title="Preview of the saved file"></iframe>
+    <i class="flash" id="flash"></i>
+  </div>
+  <p class="caption" id="caption"></p>
+
   <!-- ===== transcript ===== -->
-  <section class="card hidden" id="txCard" aria-label="Transcript">
+  <section class="tx hidden" id="txCard" aria-label="Transcript">
     <div class="tx-head">
       <h2 id="txTitle"></h2>
-      <div class="meta" id="txMeta"></div>
-    </div>
-    <div class="tx-tools">
-      <a class="btn primary" id="dl-txt" download>
-        <svg class="i" aria-hidden="true"><use href="#i-download"/></svg>.txt
-      </a>
-      <a class="btn" id="dl-md" download>.md</a>
-      <a class="btn" id="dl-srt" download>.srt subtitles</a>
-      <button class="btn" type="button" id="copyBtn">
-        <svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>
-        <span>Copy</span>
-      </button>
-      <label for="search" class="sr">Search transcript</label>
-      <input class="search" id="search" type="search" placeholder="Search transcript">
+      <p class="meta" id="txMeta"></p>
+      <div class="tx-tools">
+        <a class="btn primary" id="dl-txt" download><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>.txt</a>
+        <a class="btn" id="dl-md" download>.md</a>
+        <a class="btn" id="dl-srt" download>.srt</a>
+        <button class="btn" type="button" id="copyBtn"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+        <label for="search" class="sr">Search transcript</label>
+        <input class="search" id="search" type="search" placeholder="Search">
+      </div>
     </div>
     <div class="tx-body" id="txBody"></div>
   </section>
-
-  <!-- ===== logins ===== -->
-  <section class="card" id="loginCard" aria-labelledby="loginTitle">
-    <div class="card-body">
-      <div class="login-head">
-        <span class="ico"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>
-        <div>
-          <h2 id="loginTitle">Pages behind a login</h2>
-          <p>Sign in once in a Chrome window. Snapshot then sees the pages you see.</p>
-        </div>
-        <button class="btn" type="button" id="loginToggle">Sign in to a site</button>
-      </div>
-
-      <form class="login-form hidden" id="loginForm">
-        <label for="loginUrl" class="sr">Site to sign in to</label>
-        <input id="loginUrl" type="text" inputmode="url" autocapitalize="off" placeholder="example.com" required spellcheck="false">
-        <button class="btn primary" type="submit">Open Chrome</button>
-      </form>
-
-      <div class="login-live hidden" id="loginLive" aria-live="polite">
-        <b>Chrome is open for <span id="loginHost"></span></b>
-        <ol>
-          <li>Sign in there the normal way.</li>
-          <li>Come back here and click <b>I'm signed in</b>, or just close that window. The login is saved either way.</li>
-        </ol>
-        <div class="actions">
-          <button class="btn primary" type="button" id="loginDone">I'm signed in</button>
-          <button class="btn" type="button" id="loginCancel">Cancel</button>
-        </div>
-      </div>
-
-      <div class="sites" id="sites"></div>
-      <p class="login-msg hidden" id="loginMsg"></p>
-    </div>
-  </section>
-
-  <footer>Pages are opened by Chrome on this computer and speech is transcribed here too. Nothing is sent to an AI service.</footer>
-</main>
+</aside>
+</div>
 
 <script src="/app.js"></script>
 </body>

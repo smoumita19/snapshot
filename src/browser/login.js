@@ -1,4 +1,4 @@
-// "Pages behind a login": open the user's real Chrome as a normal window on the app's
+// "Page needs a login?": open the user's real Chrome as a normal window on the app's
 // profile, let them sign in by hand, and keep the login for the headless browser.
 //
 // The window is not remote-controlled. It is started with --remote-debugging-port only so

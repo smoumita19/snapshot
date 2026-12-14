@@ -11,7 +11,7 @@ Paste a video. Get the transcript.
 
 [Get started](#get-started) · [What it does](#what-it-does) · [When things go wrong](#when-things-go-wrong) · [Join in](#join-in)
 
-<img src="docs/screenshot.png" width="760" alt="The Snapshot app: a box for the link, a choice of PDF or HTML, and three PDF layouts">
+<img src="docs/screenshot.png" width="760" alt="The Snapshot app: a box for the link and the options on the left, and a yellow viewfinder on the right showing what you'll get">
 
 </div>
 
@@ -33,7 +33,7 @@ npm run setup     # fetches Chromium, yt-dlp and Whisper. Good time for a coffee
 npm start
 ```
 
-Open **http://localhost:3000**, paste a link, press the button. That's the whole manual.
+Open **http://localhost:3000**, paste a link, press **Snap it**. That's the whole manual.
 
 ## What it does
 
@@ -88,7 +88,7 @@ All options: `--format pdf|html`, `--layout single|screen|a4`, `--width 1440`, `
 | YouTube suddenly stops working | YouTube changes often. Run `npm run setup` again to get the latest yt-dlp. |
 | You saved a lovely PDF of a login page | Sign in to the site first (see above). |
 | "The browser profile is in use" | Two Snapshots can't share one Chrome profile. Close the other one, or the sign-in window. |
-| Buttons in a saved HTML file do nothing | Scripts are removed so the page stays put. Try **More options → keep the site's JavaScript**. |
+| Buttons in a saved HTML file do nothing | Scripts are removed so the page stays put. Try **More options → Keep the site's JavaScript**. |
 | "This video is copy-protected" | That's DRM. Snapshot can't transcribe those. |
 | Port 3000 is taken | Run `PORT=3001 npm start`. |
 
@@ -112,7 +112,7 @@ Only save or transcribe things you have the right to use. Some sites' terms don'
 
 ## Thanks
 
-Snapshot stands on the shoulders of [Playwright](https://playwright.dev), [yt-dlp](https://github.com/yt-dlp/yt-dlp), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [FFmpeg](https://ffmpeg.org) and [Express](https://expressjs.com).
+Snapshot stands on the shoulders of [Playwright](https://playwright.dev), [yt-dlp](https://github.com/yt-dlp/yt-dlp), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [FFmpeg](https://ffmpeg.org), [Express](https://expressjs.com) and the [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) typeface.
 
 ## License
 

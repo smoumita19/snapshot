@@ -61,7 +61,7 @@ export async function transcribe(opts) {
         throw new Error(found.sawEncrypted
           ? 'This video is copy-protected (DRM), so it can\'t be downloaded or transcribed.'
           : 'Couldn\'t find a video on this page. Open the page and check that the video plays. ' +
-            'If the site needs a login, sign in under "Pages behind a login" first.');
+            'If the site needs a login, sign in under "Page needs a login?" first.');
       }
       onProgress({ stage: `Found the video (${found.kind === 'embed' ? 'embedded player' : found.kind}). Reading details…` });
       extra.push('--referer', found.pageUrl, '--add-headers', `Origin:${new URL(found.pageUrl).origin}`);
